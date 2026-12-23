@@ -24,6 +24,7 @@
   button.go { background: #b3262d; border-color: #b3262d; color: #fff; }
   button.ok { background: #1f7a4d; border-color: #1f7a4d; color: #fff; animation: pop .35s; }
   button.ko { background: #b3262d; border-color: #b3262d; color: #fff; animation: shake .4s; }
+  textarea { width: 100%; font: 1rem system-ui, sans-serif; padding: 12px; border-radius: 14px; border: 2px solid #d9c9a8; }
   .fall { position: fixed; top: -30px; pointer-events: none; animation: fall linear forwards; }
   @keyframes pop { from { transform: scale(.92); opacity: 0; } }
   @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
@@ -48,7 +49,19 @@ const Q = [
   ["Come si chiama il trito di sedano, carota e cipolla nella cucina francese?", ["Mirepoix", "Roux", "Julienne", "Bouquet garni"], 0, "Ooh là là! Ne manca solo una 😏"],
   ["Ultima! Quale paese sardo è famoso per la bottarga di muggine?", ["Alghero", "Bosa", "Villasimius", "Stintino"], -1, ""],
 ];
-const LAST = ["Ultima! Quale paese sardo è famoso per la bottarga di muggine?", ["Alghero", "Cabras", "Villasimius", "Stintino"], 1, "INCREDIBILE! 🤯"];
+// secondo quiz, dopo la segnalazione: la 10 ha la risposta giusta
+const Q2 = [
+  ["Quale formaggio va sulla pizza margherita?", ["Mozzarella", "Fontina", "Gorgonzola", "Asiago"], 0, "Partenza in discesa 🍕"],
+  ["Con quale latte si fa il Fiore Sardo?", ["Mucca", "Capra", "Pecora", "Bufala"], 2, "Beeene! 🐑"],
+  ["Cosa rende giallo il risotto alla milanese?", ["Curcuma", "Zafferano", "Uovo", "Zucca"], 1, "Oro nel piatto ✨"],
+  ["Cos'è la fregola?", ["Un dolce al miele", "Un salume", "Un formaggio fresco", "Palline di pasta di semola tostate"], 3, "Con le arselle è la morte sua 🐚"],
+  ["Cosa si mette in cima al pane frattau?", ["Un uovo", "Una sardina", "Una fetta di lardo", "Del miele"], 0, "Ajò, che fame! 🍳"],
+  ["Con quale farina si fanno soprattutto i pizzoccheri?", ["Mais", "Grano saraceno", "Castagne", "Farro"], 1, "Anche in trasferta vai forte 🏔️"],
+  ["Quale vino bianco sardo di Gallura è DOCG?", ["Nuragus", "Torbato", "Vermentino", "Malvasia"], 2, "Salute! 🥂"],
+  ["Quali dolcetti sardi di Pasqua sono ripieni di ricotta o formaggio?", ["Papassini", "Pardulas", "Amaretti", "Gueffus"], 1, "Che dolcezza! 🧁"],
+  ["Qual è un ingrediente fondamentale della bagna cauda?", ["Tonno", "Capperi", "Olive", "Acciughe"], 3, "Ne manca solo una! 😏"],
+  ["Ultima! Su filindeu, pasta rarissima fatta a fili, di quale città è tipica?", ["Nuoro", "Sassari", "Oristano", "Iglesias"], 0, "INCREDIBILE! 🤯"],
+];
 
 const app = document.getElementById("app");
 
@@ -83,32 +96,46 @@ function start() {
   button("Accendi i fornelli! 🔥", () => ask(0));
 }
 
-function ask(i, q = Q[i]) {
-  const [text, answers, right, joke] = q;
-  show(`<p>Domanda ${i + 1} di ${Q.length} ${"🔥".repeat(Math.ceil((i + 1) / 2))}</p>
-    <div class="bar"><i style="width:${(i + 1) * 100 / Q.length}%"></i></div><h2>${text}</h2>`);
+function ask(i, quiz = Q) {
+  const [text, answers, right, joke] = quiz[i];
+  show(`<p>Domanda ${i + 1} di ${quiz.length} ${"🔥".repeat(Math.ceil((i + 1) / 2))}</p>
+    <div class="bar"><i style="width:${(i + 1) * 100 / quiz.length}%"></i></div><h2>${text}</h2>`);
   const buttons = answers.map((a, k) => button(a, b => {
     buttons.forEach(x => x.disabled = true);
     b.className = k === right ? "ok" : "ko";
     navigator.vibrate?.(k === right ? 60 : [120, 60, 120]);
     if (k === right) app.insertAdjacentHTML("beforeend", `<p><b>${joke}</b></p>`);
     setTimeout(() => {
-      if (k !== right) lose(i);
-      else if (i === Q.length - 1) win();
-      else ask(i + 1);
+      if (k !== right) lose(i, quiz);
+      else if (i === quiz.length - 1) win();
+      else ask(i + 1, quiz);
     }, 1400);
   }, ""));
 }
 
-function lose(i) {
-  const last = i === Q.length - 1;
+function lose(i, quiz) {
   show(`<h1>Ci dispiace, ecco il tuo premio di consolazione</h1>
     <div class="big">👞</div>
     <p>Un magnifico paio di <b>scarpe vecchie</b>. Usate. Bucate. E puzzano pure 🤢</p>
     <p><small>Non si accettano resi. Nemmeno la Caritas le ha volute.</small></p>`);
   rain(["👞", "🧦", "🪰"], 18);
-  if (last) button("Riprova ultima domanda 🙏", () => ask(i, LAST));
-  else button("Ricomincia da capo 🔁", () => ask(0));
+  if (quiz === Q && i === Q.length - 1) button("Segnala un errore ⚠️", report);
+  else button("Ricomincia da capo 🔁", () => ask(0, quiz));
+}
+
+// sito statico: il testo scritto non viene inviato né salvato
+function report() {
+  show(`<h1>Segnala un errore ⚠️</h1>
+    <form><p><label for="err">Cosa è successo?</label></p>
+    <textarea id="err" rows="3" required></textarea>
+    <button class="go">Invia segnalazione</button></form>`);
+  app.querySelector("form").onsubmit = e => { e.preventDefault(); sorry(); };
+}
+
+function sorry() {
+  show(`<div class="big">🙇</div><h1>Ci dispiace per il problema riscontrato</h1>
+    <p>Puoi riprovare con un altro quiz: 10 domande nuove di zecca!</p>`);
+  button("Nuovo quiz 🍀", () => ask(0, Q2));
 }
 
 function win() {
