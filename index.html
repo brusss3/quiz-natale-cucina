@@ -38,12 +38,17 @@
 // [domanda, risposte, indice giusto (-1 = nessuna), battuta se giusta]
 const Q = [
   ["Qual è l'ingrediente principale del pesto alla genovese?", ["Prezzemolo", "Basilico", "Rucola", "Menta"], 1, "Facile, eh? Era il riscaldamento 🔥"],
+  ["Qual è il pane sardo sottile e croccante, detto anche \"carta musica\"?", ["Carasau", "Piadina", "Civraxiu", "Coccoi"], 0, "Ajò, questa era di casa! 😎"],
   ["Quale di questi NON va nella vera carbonara?", ["Guanciale", "Pecorino", "Panna", "Uova"], 2, "Bravo! La panna è reato 🚓"],
+  ["Con quale altro nome sono conosciuti i malloreddus?", ["Orecchiette", "Gnocchetti sardi", "Trofie", "Cavatelli"], 1, "Con la salsiccia, che bontà! 🤤"],
   ["Quale formaggio si usa nel tiramisù?", ["Ricotta", "Stracchino", "Gorgonzola", "Mascarpone"], 3, "Chef, che classe! 👨‍🍳"],
+  ["Di cosa sono ripiene le seadas?", ["Crema", "Marmellata", "Formaggio", "Mandorle"], 2, "E sopra tanto miele 🍯"],
+  ["Qual è il ripieno classico dei culurgiones ogliastrini?", ["Carne e spinaci", "Patate, pecorino e menta", "Ricotta e bietole", "Zucca e amaretti"], 1, "Ogliastra approva! 👏"],
+  ["Con quale pianta si profuma tradizionalmente il porceddu?", ["Mirto", "Salvia", "Basilico", "Timo"], 0, "Lello, sei in forma! 🌿"],
   ["Come si chiama il trito di sedano, carota e cipolla nella cucina francese?", ["Mirepoix", "Roux", "Julienne", "Bouquet garni"], 0, "Ooh là là! Ne manca solo una 😏"],
-  ["Ultima! Da quale città viene il panforte, dolce di Natale?", ["Firenze", "Pisa", "Arezzo", "Lucca"], -1, ""],
+  ["Ultima! Quale paese sardo è famoso per la bottarga di muggine?", ["Alghero", "Bosa", "Villasimius", "Stintino"], -1, ""],
 ];
-const LAST = ["Ultima! Da quale città viene il panforte, dolce di Natale?", ["Firenze", "Siena", "Arezzo", "Lucca"], 1, "INCREDIBILE! 🤯"];
+const LAST = ["Ultima! Quale paese sardo è famoso per la bottarga di muggine?", ["Alghero", "Cabras", "Villasimius", "Stintino"], 1, "INCREDIBILE! 🤯"];
 
 const app = document.getElementById("app");
 
@@ -74,14 +79,14 @@ function button(text, onclick, cls = "go") {
 
 function start() {
   show(`<div class="big">👨‍🍳</div><h1>Il quiz di Natale del cuoco 🎄</h1>
-    <p>Ciao papà! 5 domande di cucina.<br>Se le azzecchi tutte vinci un <b>buono Amazon</b> 🎁</p>`);
+    <p>Ciao Lello Chef! 10 domande di cucina.<br>Se le azzecchi tutte vinci un <b>buono Amazon</b> 🎁</p>`);
   button("Accendi i fornelli! 🔥", () => ask(0));
 }
 
 function ask(i, q = Q[i]) {
   const [text, answers, right, joke] = q;
-  show(`<p>Domanda ${i + 1} di ${Q.length} ${"⭐".repeat(i + 1)}</p>
-    <div class="bar"><i style="width:${(i + 1) * 20}%"></i></div><h2>${text}</h2>`);
+  show(`<p>Domanda ${i + 1} di ${Q.length} ${"🔥".repeat(Math.ceil((i + 1) / 2))}</p>
+    <div class="bar"><i style="width:${(i + 1) * 100 / Q.length}%"></i></div><h2>${text}</h2>`);
   const buttons = answers.map((a, k) => button(a, b => {
     buttons.forEach(x => x.disabled = true);
     b.className = k === right ? "ok" : "ko";
@@ -109,7 +114,7 @@ function lose(i) {
 function win() {
   show(`<div class="big">🎁</div><h1>Complimenti, hai vinto un buono Amazon!</h1>
     <p>Sei lo chef ufficiale del Natale 👨‍🍳🎄<br>Fai uno screenshot e vai a riscuotere!</p>
-    <p><b>Buon Natale, papà! ❤️</b></p>`);
+    <p><b>Buon Natale, Lello Chef! ❤️</b></p>`);
   rain(["🎉", "⭐", "🎄", "🎁", "✨"], 60);
   button("Rigioca 🔁", start);
 }
